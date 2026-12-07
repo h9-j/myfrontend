@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light" />
+  <title>MyBackend | 로그인</title>
+  <style>
+    :root { --bg:#f7f8fa; --surface:#fff; --text:#171b24; --sub:#727986; --line:#e7e9ee; --accent:#333b53; --danger:#c0393b; --success:#21805b; --shadow:0 14px 48px rgba(17,24,39,.06); }
+    *{box-sizing:border-box} body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font-family:Pretendard,"Noto Sans KR",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+    .layout{min-height:100vh;display:grid;place-items:center;padding:32px 18px}
+    .shell{width:100%;max-width:420px}
+    .brand{display:flex;align-items:center;gap:10px;margin-bottom:30px;padding-left:2px;font-size:15px;font-weight:750;letter-spacing:-.35px}
+    .brand-icon{display:grid;place-items:center;width:34px;height:34px;background:#202637;border-radius:10px;color:#fff;font-size:17px}
+    .card{border:1px solid var(--line);background:var(--surface);border-radius:18px;box-shadow:var(--shadow);padding:34px 32px 27px}
+    .eyebrow{font-size:11px;font-weight:700;letter-spacing:1.3px;color:#818895;margin:0 0 13px}
+    h1{font-size:27px;line-height:1.3;letter-spacing:-1.15px;margin:0 0 9px;font-weight:750}
+    .desc{font-size:13px;color:var(--sub);margin:0 0 29px;line-height:1.65}
+    .field{margin:0 0 19px} label{display:block;font-size:12px;font-weight:670;margin-bottom:9px}
+    input{height:45px;width:100%;padding:0 13px;border:1px solid #dfe2e8;border-radius:9px;outline:none;background:#fff;color:var(--text);font-size:14px;transition:border-color .2s,box-shadow .2s}
+    input:focus{border-color:#79829b;box-shadow:0 0 0 3px rgba(101,113,142,.12)} input::placeholder{color:#a6abb5}
+    .password-wrap{position:relative} .password-wrap input{padding-right:71px}
+    .toggle{position:absolute;right:8px;top:7px;height:31px;border:0;background:transparent;color:#717987;font-size:12px;cursor:pointer;padding:0 8px}
+    button{font-family:inherit} .submit{border:0;width:100%;height:47px;border-radius:9px;background:var(--accent);color:#fff;font-weight:680;font-size:14px;cursor:pointer;transition:background .2s;margin-top:4px}
+    .submit:hover{background:#202638} .submit:disabled{cursor:wait;opacity:.7}
+    .message{display:none;margin-top:16px;padding:12px 13px;border-radius:9px;font-size:12px;line-height:1.65;overflow-wrap:anywhere}
+    .message.show{display:block} .message.success{background:#ebf6f0;color:#1e754e} .message.error{background:#fff0f0;color:#aa3838} .message.info{background:#eff2f8;color:#4b5b77}
+    .separator{height:1px;background:var(--line);margin:26px 0 21px}
+    .server{display:flex;gap:12px;align-items:center;justify-content:space-between}.server-label{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:650}
+    .dot{height:7px;width:7px;border-radius:50%;background:#b9bdc6;display:inline-block}
+    .dot.online{background:#2da777}.dot.offline{background:#d75a5a}
+    .server-status{font-size:11px;color:var(--sub);text-align:right}
+    .server-link{display:block;margin-top:11px;font-size:11px;color:#8c929d;overflow-wrap:anywhere;text-decoration:none}
+    .server-link:hover{text-decoration:underline}
+    .footer{text-align:center;margin-top:22px;font-size:11px;color:#9da2ab;line-height:1.8}
+    .refresh{border:0;background:none;color:#788191;cursor:pointer;text-decoration:underline;padding:0;margin-left:7px;font-size:11px}
+    @media(max-width:480px){.card{padding:29px 22px 24px}.brand{margin-bottom:23px}h1{font-size:25px}}
+  </style>
+</head>
+<body>
+  <main class="layout">
+    <div class="shell">
+      <div class="brand"><span class="brand-icon">M</span> MyBackend</div>
+      <section class="card" aria-label="로그인">
+        <p class="eyebrow">WELCOME BACK</p>
+        <h1>로그인</h1>
+        <p class="desc">계정 정보를 입력해 서버에 로그인 요청을 보내세요.</p>
+        <form id="loginForm">
+          <div class="field">
+            <label for="userid">아이디</label>
+            <input id="userid" name="userid" type="text" autocomplete="username" placeholder="아이디를 입력하세요" required />
+          </div>
+          <div class="field">
+            <label for="password">비밀번호</label>
+            <div class="password-wrap">
+              <input id="password" name="password" type="password" autocomplete="current-password" placeholder="비밀번호를 입력하세요" required />
+              <button type="button" class="toggle" id="togglePassword" aria-label="비밀번호 표시">표시</button>
+            </div>
+          </div>
+          <button type="submit" class="submit" id="submitBtn">로그인</button>
+          <div class="message" id="message" role="status" aria-live="polite"></div>
+        </form>
+        <div class="separator"></div>
+        <div class="server">
+          <span class="server-label"><span class="dot" id="statusDot"></span> API 서버 상태</span>
+          <span class="server-status"><span id="statusText">확인 중...</span><button type="button" class="refresh" id="refreshBtn">새로고침</button></span>
+        </div>
+        <a class="server-link" href="https://mybackend-9yku.onrender.com/docs" target="_blank" rel="noopener noreferrer">API 문서 확인 ↗</a>
+      </section>
+      <div class="footer">FastAPI × Render<br>학습용 로그인 데모</div>
+    </div>
+  </main>
+  <script>
+    const API_BASE = 'https://mybackend-9yku.onrender.com';
+    const form = document.getElementById('loginForm');
+    const message = document.getElementById('message');
+    const submitBtn = document.getElementById('submitBtn');
+    const statusDot = document.getElementById('statusDot');
+    const statusText = document.getElementById('statusText');
+    const refreshBtn = document.getElementById('refreshBtn');
+
+    function showMessage(text, type) {
+      message.textContent = text;
+      message.className = 'message show ' + type;
+    }
+
+    document.getElementById('togglePassword').addEventListener('click', () => {
+      const input = document.getElementById('password');
+      const showing = input.type === 'password';
+      input.type = showing ? 'text' : 'password';
+      document.getElementById('togglePassword').textContent = showing ? '숨기기' : '표시';
+      document.getElementById('togglePassword').setAttribute('aria-label', showing ? '비밀번호 숨기기' : '비밀번호 표시');
+    });
+
+    async function checkHealth() {
+      statusText.textContent = '확인 중...';
+      statusDot.className = 'dot';
+      refreshBtn.disabled = true;
+      try {
+        const response = await fetch(API_BASE + '/health', { method: 'GET', cache: 'no-store', signal: AbortSignal.timeout(65000) });
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        const data = await response.json();
+        if (data.status !== 'ok') throw new Error('상태 응답이 올바르지 않습니다');
+        statusText.textContent = '정상 연결됨';
+        statusDot.className = 'dot online';
+      } catch (error) {
+        statusText.textContent = '연결 실패 · 재확인 필요';
+        statusDot.className = 'dot offline';
+      } finally {
+        refreshBtn.disabled = false;
+      }
+    }
+    refreshBtn.addEventListener('click', checkHealth);
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      submitBtn.disabled = true;
+      submitBtn.textContent = '서버에 요청하는 중...';
+      message.className = 'message';
+      try {
+        const response = await fetch(API_BASE + '/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            userid: document.getElementById('userid').value.trim(),
+            password: document.getElementById('password').value
+          }),
+          signal: AbortSignal.timeout(65000)
+        });
+        let data = {};
+        try { data = await response.json(); } catch (_) { /* non-JSON server response */ }
+        if (response.ok) {
+          showMessage(data.message || '로그인 성공', 'success');
+          document.getElementById('password').value = '';
+        } else {
+          const detail = typeof data.detail === 'string' ? data.detail : '로그인에 실패했습니다. (' + response.status + ')';
+          showMessage(detail, 'error');
+        }
+      } catch (error) {
+        const timedOut = error.name === 'TimeoutError';
+        showMessage(timedOut ? '서버 응답이 지연되고 있습니다. 잠시 후 다시 시도하세요.' : '서버에 연결할 수 없습니다. 서버 상태나 CORS 설정을 확인하세요.', 'error');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = '로그인';
+      }
+    });
+    checkHealth();
+  </script>
+</body>
+</html>
